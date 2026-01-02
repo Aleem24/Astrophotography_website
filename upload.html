@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Upload | AstroVision</title>
+
+<style>
+body{
+  margin:0;font-family:Segoe UI;
+  background:radial-gradient(circle at top,#020b3f,#000);
+  color:white
+}
+nav{
+  display:flex;justify-content:space-between;
+  padding:16px 30px;
+  background:rgba(0,0,0,.55);
+  backdrop-filter:blur(12px)
+}
+nav a{color:white;text-decoration:none;margin-left:20px}
+nav a:hover{color:#6ae3ff}
+
+.upload-box{
+  margin:50px auto;
+  padding:30px;
+  border:2px dashed #6ae3ff;
+  border-radius:22px;
+  text-align:center;
+  width:fit-content;
+  cursor:pointer
+}
+input{display:none}
+
+.gallery{
+  padding:40px;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:25px
+}
+.photo{
+  position:relative
+}
+.photo img{
+  width:100%;
+  border-radius:22px;
+  box-shadow:0 30px 60px rgba(0,0,0,.8)
+}
+.remove{
+  position:absolute;top:12px;right:12px;
+  background:#ff5c5c;border:none;
+  padding:6px 10px;border-radius:20px;
+  cursor:pointer;color:white
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+<div>🌌 AstroVision — Upload</div>
+<div>
+<a href="index.html">Home</a>
+<a href="upload.html">Upload</a>
+</div>
+</nav>
+
+<label class="upload-box">
+🚀 Upload Astrophotography
+<input type="file" id="upload" multiple accept="image/*">
+</label>
+
+<div class="gallery" id="gallery"></div>
+
+<script>
+const upload=document.getElementById("upload");
+const gallery=document.getElementById("gallery");
+
+let images=JSON.parse(localStorage.getItem("astroImages"))||[];
+
+function render(){
+  gallery.innerHTML="";
+  images.forEach((src,i)=>{
+    const div=document.createElement("div");
+    div.className="photo";
+    div.innerHTML=`
+      <img src="${src}">
+      <button class="remove" onclick="removeImg(${i})">✕</button>
+    `;
+    gallery.appendChild(div);
+  });
+}
+render();
+
+upload.addEventListener("change",()=>{
+  [...upload.files].forEach(file=>{
+    const r=new FileReader();
+    r.onload=()=>{
+      images.push(r.result);
+      localStorage.setItem("astroImages",JSON.stringify(images));
+      render();
+    }
+    r.readAsDataURL(file);
+  });
+});
+
+function removeImg(i){
+  images.splice(i,1);
+  localStorage.setItem("astroImages",JSON.stringify(images));
+  render();
+}
+</script>
+
+</body>
+</html>
